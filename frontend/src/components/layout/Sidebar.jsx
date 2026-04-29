@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useFilters } from '../../contexts/FilterContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { downloadBackup } from '../../services/adminService';
+import { getExpedienteInfoRequest } from '../../services/expedienteService';
 
 const FILTER_GROUPS = [
   {
@@ -169,6 +170,20 @@ export default function Sidebar() {
   const initials = user?.nombre
     ? user.nombre.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()
     : '??';
+
+  const consumirApi = async () => {
+   // const apiObr = `http://10.3.2.180/apex/muni2000/expedientenota/expedientenota2/${anno},${descLetra},${numero},x,x,EXPEDIENTE`
+    const res = await getExpedienteInfoRequest(2024, 'E1', 2128)
+    console.log(res.data)
+    /*try {
+    const respuesta = await fetch('https://obrasparticulares.godoycruz.gob.ar/apex/muni2000/expedientenota/expedientenota2/2024,E1,2128,x,x,EXPEDIENTE');
+      const datos = await respuesta.json();
+      console.log(datos);
+    } catch (error) {
+      console.error('Error:', error);
+    }*/
+      
+    }
 
   return (
     <aside
@@ -356,7 +371,9 @@ export default function Sidebar() {
           />
         </div>
       </div>
-
+      {/*<div>
+        <button onClick={()=> consumirApi()}>Consumir api</button>
+      </div>}
       {/* Admin actions */}
       {user?.rol === 'ADMIN' && (
         <div style={{ padding: '8px 16px 0', borderTop: `1px solid ${theme.sidebarBorder}`, display: 'flex', flexDirection: 'column', gap: '6px' }}>

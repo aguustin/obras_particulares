@@ -98,4 +98,17 @@ const deauthorizeUser = async (req, res, next) => {
   }
 };
 
-module.exports = { getAll, getByPadron, getById, createValidation, create, update, remove, authorizeValidation, authorizeUser, deauthorizeUser };
+const getPadron = async (req, res) => {
+  const {anno, descExpediente, numeroExp} = req.params
+ 
+  try {
+    const r = await fetch(`https://obrasparticulares.godoycruz.gob.ar/apex/muni2000/expedientenota/expedientenota2/${anno},${descExpediente},${numeroExp},x,x,EXPEDIENTE`);
+    const text = await r.text();
+    res.send(text);
+  } catch (e) {
+    res.status(500).send(e.message);
+  }
+
+}
+
+module.exports = { getAll, getByPadron, getById, createValidation, create, update, remove, authorizeValidation, authorizeUser, deauthorizeUser, getPadron };

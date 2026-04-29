@@ -1,3 +1,4 @@
+import axios from 'axios';
 import api from './api';
 
 export const getExpedientes = (params = {}) => api.get('/expedientes', { params });
@@ -12,3 +13,5 @@ export const authorizeUser = (expedienteId, email) =>
 
 export const deauthorizeUser = (expedienteId, userId) =>
   api.delete(`/expedientes/${expedienteId}/authorize/${userId}`);
+
+export const getExpedienteInfoRequest = (anno, descExpediente, numeroExp) => api.get(`/expedientes/expedientes_info/${anno}/${descExpediente}/${numeroExp}`)

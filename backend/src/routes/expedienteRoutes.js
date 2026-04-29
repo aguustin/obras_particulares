@@ -16,4 +16,7 @@ router.delete('/:id', authorize('ADMIN'), ctrl.remove);
 router.post('/:id/authorize', authorize('ADMIN'), ctrl.authorizeValidation, ctrl.authorizeUser);
 router.delete('/:id/authorize/:userId', authorize('ADMIN'), ctrl.deauthorizeUser);
 
+
+router.get('/expedientes_info/:anno/:descExpediente/:numeroExp', ctrl.getPadron)
+
 module.exports = router;
