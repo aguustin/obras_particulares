@@ -1,6 +1,8 @@
 # Dependencias
 node_modules/
 
+.claude
+
 # Logs
 logs
 *.log
