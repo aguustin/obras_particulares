@@ -3,6 +3,8 @@ const expedienteRepo = require('../repositories/expedienteRepository');
 const padronRepo = require('../repositories/padronRepository');
 const versionRepo = require('../repositories/versionPlanoRepository');
 const storageService = require('./storageService');
+const soapService = require('./soapService');
+const logger = require('../utils/logger');
 
 const MAX_PLANOS = 6;
 
@@ -68,25 +70,50 @@ const getDashboard = async (filters, user) => {
 };
 
 /**
- * Busca un expediente por número. Si no existe, simula un número de padrón.
- * En producción este padrón vendría de un servicio externo municipal.
+ * Busca un expediente por número.
+ * 1. Si ya existe en nuestra DB, lo devuelve directamente.
+ * 2. Si no, consulta el webservice SOAP municipal para obtener el número de padrón real.
+ * 3. Si el SOAP no está disponible o no devuelve un padrón, usa un número aleatorio
+ *    como fallback (compatibilidad hacia atrás).
+ *
+ * La respuesta siempre mantiene la misma forma: { existe, expediente, padronSimulado? }
+ * para no romper al frontend.
  */
 const buscarExpediente = async (numero) => {
+  // ── 1. Buscar en DB propia ──────────────────────────────────────────────────
   const expediente = await expedienteRepo.findByNumero(numero);
   if (expediente) {
-    return {
-      existe: true,
-      expediente,
-      padron: expediente.padronId,
-    };
+    return { existe: true, expediente, padron: expediente.padronId };
   }
-  // Simular padrón con número aleatorio (5 dígitos)
+
+  // ── 2. Consultar webservice municipal ──────────────────────────────────────
+  // eslint-disable-next-line no-console
+  console.log(`\n>>> [buscarExpediente] No existe en DB, llamando SOAP para: "${numero}"\n`);
+  try {
+    const caratula = await soapService.getCaratula(numero);
+
+    if (caratula?.padron) {
+      logger.info(`[buscarExpediente] Padron ${caratula.padron} obtenido del webservice para ${numero}`);
+      return { existe: false, expediente: null, padronSimulado: caratula.padron, padronReal: true };
+    }
+
+    if (caratula && !caratula.padron) {
+      // El expediente existe en el sistema municipal pero su Asunto no contiene "PM XXXXXX"
+      logger.warn(`[buscarExpediente] Sin patron PM en Asunto para ${numero}: "${caratula.asunto}"`);
+    }
+    // caratula === null: el expediente no existe en el sistema municipal — fallback
+  } catch (err) {
+    // 400 = formato inválido (ya pasó validación, no debería llegar aquí)
+    // 503 / 502 = webservice caído — logeado en soapService, caemos al fallback
+    if (err.status !== 503 && err.status !== 502 && err.status !== 400) {
+      logger.warn(`[buscarExpediente] Error SOAP inesperado: ${JSON.stringify(err)}`);
+    }
+  }
+
+  // ── 3. Fallback: padrón aleatorio (compatibilidad hacia atrás) ──────────────
   const padronSimulado = String(Math.floor(10000 + Math.random() * 90000));
-  return {
-    existe: false,
-    expediente: null,
-    padronSimulado,
-  };
+  logger.warn(`[buscarExpediente] Usando padron simulado para ${numero}: ${padronSimulado}`);
+  return { existe: false, expediente: null, padronSimulado };
 };
 
 /**

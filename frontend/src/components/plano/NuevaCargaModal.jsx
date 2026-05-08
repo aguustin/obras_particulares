@@ -326,7 +326,7 @@ export default function NuevaCargaModal({ isOpen, onClose, onSuccess }) {
 
             <div>
               <div style={{ fontSize: '11px', color: theme.textMuted }}>
-                Padrón {resultado.existe ? '' : '(simulado)'}
+                Padrón {!resultado.existe && !resultado.padronReal ? '(simulado)' : ''}
               </div>
               <div
                 style={{

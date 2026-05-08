@@ -15,6 +15,12 @@ module.exports = {
   MINIO_SECRET_KEY: process.env.MINIO_SECRET_KEY || 'minioadmin',
   MINIO_BUCKET: process.env.MINIO_BUCKET || 'obras-planos',
 
+  // SOAP — Webservice municipal de expedientes
+  SOAP_ENDPOINT: process.env.SOAP_ENDPOINT || 'http://farogesdoc.godoycruz.gob.ar/k2bgesdoc/servlet/com.k2bgesdoc.aws_exp_expedientegetcaratula',
+  SOAP_USUARIO: process.env.SOAP_USUARIO || 'GUILLEF',
+  SOAP_TOKEN: process.env.SOAP_TOKEN || '',
+  SOAP_TIMEOUT_MS: parseInt(process.env.SOAP_TIMEOUT_MS) || 8000,
+
   // Email (SMTP)
   SMTP_HOST: process.env.SMTP_HOST || 'smtp.ethereal.email',
   SMTP_PORT: parseInt(process.env.SMTP_PORT) || 587,
