@@ -9,7 +9,7 @@
 const http = require('http');
 const { URL } = require('url');
 
-const NUMERO_TEST    = process.argv[2] || '2025-E1-6761';
+const NUMERO_TEST    = process.argv[2];
 const ENDPOINT       = 'http://farogesdoc.godoycruz.gob.ar/k2bgesdoc/servlet/com.k2bgesdoc.aws_exp_expedientegetcaratula';
 const SOAP_ACTION    = '"K2BGesdocaction/AWS_EXP_EXPEDIENTEGETCARATULA.Execute"';
 const USUARIO        = 'GUILLEF';
@@ -30,7 +30,7 @@ const extractTag = (xml, tag) => {
 };
 
 const extractPadron = (asunto) => {
-  const m = (asunto || '').match(/\bPM\s+(\d+)/i);
+  const m = (asunto || '').match(/\bP\.?\s*M\.?\s+(\d+)/i);
   return m ? m[1] : null;
 };
 

@@ -70,6 +70,7 @@ export default function NuevaCargaModal({ isOpen, onClose, onSuccess }) {
     setBuscando(true);
     try {
       const res = await buscarExpediente(numeroExp);
+      console.log('[buscarExpediente] respuesta completa:', res.data);
       setResultado(res.data.data);
       setStep(STEPS.CARGA);
     } catch (err) {

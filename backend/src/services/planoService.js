@@ -87,10 +87,10 @@ const buscarExpediente = async (numero) => {
   }
 
   // ── 2. Consultar webservice municipal ──────────────────────────────────────
-  // eslint-disable-next-line no-console
-  console.log(`\n>>> [buscarExpediente] No existe en DB, llamando SOAP para: "${numero}"\n`);
   try {
+    logger.info(`[buscarExpediente] Llamando SOAP para: ${numero}`);
     const caratula = await soapService.getCaratula(numero);
+    logger.info(`[buscarExpediente] Respuesta SOAP: ${JSON.stringify(caratula)}`);
 
     if (caratula?.padron) {
       logger.info(`[buscarExpediente] Padron ${caratula.padron} obtenido del webservice para ${numero}`);
@@ -105,9 +105,7 @@ const buscarExpediente = async (numero) => {
   } catch (err) {
     // 400 = formato inválido (ya pasó validación, no debería llegar aquí)
     // 503 / 502 = webservice caído — logeado en soapService, caemos al fallback
-    if (err.status !== 503 && err.status !== 502 && err.status !== 400) {
-      logger.warn(`[buscarExpediente] Error SOAP inesperado: ${JSON.stringify(err)}`);
-    }
+    logger.warn(`[buscarExpediente] Error SOAP: status=${err.status} msg=${err.message || JSON.stringify(err)}`);
   }
 
   // ── 3. Fallback: padrón aleatorio (compatibilidad hacia atrás) ──────────────

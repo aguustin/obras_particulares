@@ -42,12 +42,12 @@ const extractXmlTag = (xml, tag) => {
 
 /**
  * Extrae el número de padrón del campo Asunto.
- * Ejemplo: "S/PERMISO OBRA NUEVA PM 804604.-"  →  "804604"
- * Retorna null si no encuentra el patrón "PM <dígitos>".
+ * Soporta variantes: "PM 804604", "P. M. 1098", "P.M. 1098"
+ * Retorna null si no encuentra el patrón.
  */
 const extractPadronFromAsunto = (asunto) => {
   if (!asunto) return null;
-  const match = asunto.match(/\bPM\s+(\d+)/i);
+  const match = asunto.match(/\bP\.?\s*M\.?\s+(\d+)/i);
   return match ? match[1] : null;
 };
 
@@ -116,9 +116,6 @@ const buildEnvelope = (expedCodigo) =>
  * @throws {{ status: 502 }} SOAP fault
  */
 const getCaratula = async (numeroInput) => {
-  // eslint-disable-next-line no-console
-  console.log(`\n>>> [SOAP] getCaratula llamado con: "${numeroInput}"\n`);
-
   const endpoint = env.SOAP_ENDPOINT;
   if (!endpoint) {
     logger.warn('[SOAP] SOAP_ENDPOINT no configurado — omitiendo consulta al webservice');

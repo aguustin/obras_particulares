@@ -3,6 +3,7 @@ const { validate } = require('../middlewares/validate');
 const expedienteService = require('../services/expedienteService');
 const userRepo = require('../repositories/userRepository');
 const { success, created } = require('../utils/apiResponse');
+const soapService = require('../services/soapService');
 
 const getAll = async (req, res, next) => {
   try {
@@ -98,17 +99,15 @@ const deauthorizeUser = async (req, res, next) => {
   }
 };
 
-const getPadron = async (req, res) => {
-  const {anno, descExpediente, numeroExp} = req.params
- 
+const getPadron = async (req, res, next) => {
+  const { anno, descExpediente, numeroExp } = req.params;
   try {
-    const r = await fetch(`https://obrasparticulares.godoycruz.gob.ar/apex/muni2000/expedientenota/expedientenota2/${anno},${descExpediente},${numeroExp},x,x,EXPEDIENTE`);
-    const text = await r.text();
-    res.send(text);
-  } catch (e) {
-    res.status(500).send(e.message);
+    const numero = `${anno}-${descExpediente}-${numeroExp}`;
+    const caratula = await soapService.getCaratula(numero);
+    return success(res, caratula);
+  } catch (err) {
+    next(err);
   }
-
-}
+};
 
 module.exports = { getAll, getByPadron, getById, createValidation, create, update, remove, authorizeValidation, authorizeUser, deauthorizeUser, getPadron };
